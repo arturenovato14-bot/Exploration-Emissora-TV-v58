@@ -1,6 +1,10 @@
-name: Gerar APK Emissora TV
+name: Gerar APK Glig
 
-on: [push, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Glig.zip'
 
 jobs:
   build:
@@ -19,11 +23,8 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Extrair e corrigir projeto
-        run: |
-          unzip -q ./*.zip -d projeto
-          sed -i 's/8.5.2/8.6.1/' projeto/build.gradle
-          printf "\ndependencies { implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22') }\n" >> projeto/app/build.gradle
+      - name: Extrair projeto
+        run: unzip -q Glig.zip -d projeto
 
       - name: Preparar Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
@@ -34,6 +35,6 @@ jobs:
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Emissora-TV-v5.8-APK
+          name: Glig-APK
           path: projeto/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

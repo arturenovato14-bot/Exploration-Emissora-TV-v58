@@ -1,0 +1,36 @@
+name: Gerar APK Emissora TV
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extrair projeto
+        run: |
+          unzip -q ./*.zip -d projeto
+          sed -i 's/8.5.2/8.6.1/' projeto/build.gradle
+
+      - name: Preparar Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
+
+      - name: Compilar APK
+        run: gradle -p projeto assembleDebug --no-daemon
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Emissora-TV-v5.8-APK
+          path: projeto/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
